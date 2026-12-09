@@ -1,0 +1,14 @@
+ALTER TABLE client ADD CONSTRAINT chk_client_phone CHECK (phone ~ '^\+380[0-9]{9}$');
+ALTER TABLE client ADD CONSTRAINT chk_client_age CHECK (birth_date <= (registered_at - INTERVAL '14 years')::date);
+ALTER TABLE game ADD CONSTRAINT chk_game_age_rating CHECK (age_rating IN (0, 12, 16, 18));
+ALTER TABLE product ADD CONSTRAINT chk_product_price CHECK (price >= 0);
+ALTER TABLE product ADD CONSTRAINT chk_product_stock CHECK (stock_quantity >= 0);
+ALTER TABLE computer ADD CONSTRAINT chk_computer_status CHECK (status IN ('working', 'maintenance'));
+ALTER TABLE zone ADD CONSTRAINT chk_zone_ram CHECK (ram_gb > 0);
+ALTER TABLE tariff ADD CONSTRAINT chk_tariff_price CHECK (price_per_hour > 0);
+ALTER TABLE gaming_session ADD CONSTRAINT chk_session_price CHECK (hourly_price_at_start > 0);
+ALTER TABLE gaming_session ADD CONSTRAINT chk_session_time CHECK (ended_at IS NULL OR ended_at > started_at);
+ALTER TABLE session_product ADD CONSTRAINT chk_sp_quantity CHECK (quantity > 0);
+ALTER TABLE session_product ADD CONSTRAINT chk_sp_price CHECK (price_at_sale >= 0);
+ALTER TABLE review ADD CONSTRAINT chk_review_rating CHECK (rating BETWEEN 1 AND 5);
+ALTER TABLE tariff_price_history ADD CONSTRAINT chk_history_prices CHECK (old_price > 0 AND new_price > 0);
