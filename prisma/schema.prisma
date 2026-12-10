@@ -64,6 +64,8 @@ model gaming_session {
   tariff                tariff            @relation(fields: [tariff_id], references: [tariff_id], onDelete: NoAction, onUpdate: NoAction)
   session_product       session_product[]
   review                review?
+    @@index([client_id], map: "idx_session_client")
+  @@index([started_at], map: "idx_session_started_at")
 }
 
 model product {
@@ -73,6 +75,7 @@ model product {
   price           Decimal           @db.Decimal(8, 2)
   stock_quantity  Int               @default(0)
   session_product session_product[]
+    @@index([category], map: "idx_product_category")
 }
 
 model session_product {
