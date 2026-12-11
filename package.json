@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "jest --runInBand",
-    "seed": "node prisma/seed.js"
+    "seed": "node prisma/seed.js",
+    "test:prepare": "docker compose exec -T db psql -U club -d postgres -c \"CREATE DATABASE club_test\" || true; DATABASE_URL=postgresql://club:club@localhost:5433/club_test npx prisma migrate deploy"
   },
   "repository": {
     "type": "git",
