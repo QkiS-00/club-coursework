@@ -42,7 +42,14 @@ async function openSession({ clientId, computerId, tariffId, items = [] }) {
         },
       });
     }
-    
+
+    return tx.gaming_session.findUnique({
+      where: { session_id: session.session_id },
+      include: { client: true, computer: true, tariff: true, session_product: { include: { product: true } } },
+    });
+  });
+}
+
 async function closeSession(sessionId) {
   return prisma.$transaction(async (tx) => {
     const session = await tx.gaming_session.findUnique({
@@ -74,11 +81,3 @@ async function closeSession(sessionId) {
 }
 
 module.exports = { openSession, closeSession };
-    return tx.gaming_session.findUnique({
-      where: { session_id: session.session_id },
-      include: { client: true, computer: true, tariff: true, session_product: { include: { product: true } } },
-    });
-  });
-}
-
-module.exports = { openSession };
