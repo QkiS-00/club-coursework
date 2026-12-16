@@ -9,6 +9,12 @@ services:
       - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-
+  app:
+    build: .
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://club:club@db:5432/club_test
+    command: sh -c "npx prisma migrate deploy && npm test"
 volumes:
   pgdata:
