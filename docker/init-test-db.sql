@@ -1,0 +1,1 @@
+CREATE DATABASE club_test;
