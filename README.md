@@ -1,69 +1,69 @@
 # club-coursework
 
-Backend для компьютерного клуба: клиенты, зоны, компьютеры, тарифы, игровые сеансы, игры и бар (товары). Курсовая по базам данных.
+Backend для комп'ютерного клубу: клієнти, зони, комп'ютери, тарифи, ігрові сеанси, ігри та бар (товари). Курсова робота з баз даних.
 
 ## Команда
 
-- QkiS-00: схема БД, миграции, сеансы (открытие, закрытие), soft delete клиента, запросы по сеансам и выручке, Docker, документация
-- xrycral: покупки, смена цены тарифа, удаление товара, каталог запросов, тесты
+- QkiS-00: схема БД, міграції, сеанси (відкриття, закриття), soft delete клієнта, запити по сеансах і виручці, Docker, документація
+- xrycral: покупки, зміна ціни тарифу, видалення товару, каталог запитів, тести
 
-Подробнее в [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
+Детальніше в [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
 
-## Технологии
+## Технології
 
 - JavaScript (Node.js 20+)
 - PostgreSQL 16
-- Prisma 6 (ORM и миграции)
-- Jest (интеграционные тесты)
+- Prisma 6 (ORM і міграції)
+- Jest (інтеграційні тести)
 - Docker Compose
 
 ## Запуск
 
-1. Клонируй репозиторий и установи зависимости:
+1. Клонуй репозиторій і встанови залежності:
    ```bash
    git clone https://github.com/QkiS-00/club-coursework.git
    cd club-coursework
    npm install
    cp .env.example .env
    ```
-2. Подними базу и примени миграции:
+2. Підніми базу і застосуй міграції:
    ```bash
    docker compose up -d db
    npx prisma migrate deploy
    ```
-3. (Опционально) заполни демо-данными:
+3. (Опціонально) заповни демонстраційними даними:
    ```bash
    npm run seed
    ```
 
-## Тесты
+## Тести
 
-Тесты идут в отдельной базе `club_test`, чтобы не стирать основные данные.
+Тести працюють в окремій базі `club_test`, щоб не стирати основні дані.
 
 ```bash
-npm run test:prepare   # создать club_test и применить миграции
-npm test               # все тесты
+npm run test:prepare   # створити club_test і застосувати міграції
+npm test               # усі тести
 npx jest test/integration/closeSession.test.js   # один файл
 ```
 
-Запуск тестов целиком в контейнере:
+Запуск усіх тестів у контейнері:
 
 ```bash
 docker compose run --rm app
 ```
 
-## Структура
+## Структура проєкту
 
 ```
-prisma/            схема, миграции (SQL с CHECK и индексами), seed
-src/db.js          единый клиент Prisma
-src/services/      бизнес-логика (транзакции): сеансы, покупки, тарифы, клиенты, товары
-src/repositories/  запросы на чтение и аналитика
-test/integration/  интеграционные тесты
-docs/              схема БД и описание аналитических запросов
+prisma/            схема, міграції (SQL із CHECK та індексами), seed
+src/db.js          єдиний клієнт Prisma
+src/services/      бізнес-логіка (транзакції): сеанси, покупки, тарифи, клієнти, товари
+src/repositories/  запити на читання та аналітика
+test/integration/  інтеграційні тести
+docs/              схема БД та опис аналітичних запитів
 ```
 
-## Примеры использования
+## Приклад використання
 
 ```js
 const { openSession, closeSession } = require('./src/services/sessionService');
@@ -76,7 +76,8 @@ const bill = await closeSession(session.session_id);
 // { hours, time_cost, products_cost, total }
 ```
 
-## Документация
+## Документація
 
-- [docs/schema.md](docs/schema.md): схема БД и решения по дизайну
-- [docs/queries.md](docs/queries.md): аналитические запросы
+- [docs/schema.md](docs/schema.md): схема БД та рішення щодо дизайну
+- [docs/queries.md](docs/queries.md): аналітичні запити
+   cp .env.example .env
