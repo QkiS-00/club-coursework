@@ -28,7 +28,7 @@ Backend для комп'ютерного клубу: клієнти, зони, �
    ```
 2. Підніми базу і застосуй міграції:
    ```bash
-   docker compose up -d db
+docker compose up -d --wait db
    npx prisma migrate deploy
    ```
 3. (Опціонально) заповни демонстраційними даними:
