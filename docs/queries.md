@@ -44,3 +44,51 @@ ORDER BY category, rank_in_category;
 | Кола | Напої | 5 | 175 | 1 |
 | Енергетик | Напої | 2 | 110 | 2 |
 | Чіпси | Снеки | 3 | 120 | 1 |
+
+## Запит 2: виручка за зонами та місяцями
+
+**Бізнес-питання:** скільки заробляє кожна зона клубу за місяцями: від часу гри та від продажів бару?
+
+**SQL:** функція `revenueByZoneMonth` у `src/repositories/queries.js`.
+
+```sql
+WITH session_cost AS (
+  SELECT s.session_id,
+         z.name AS zone_name,
+         date_trunc('month', s.started_at) AS month,
+         EXTRACT(EPOCH FROM (s.ended_at - s.started_at)) / 3600.0
+           * s.hourly_price_at_start AS time_cost
+  FROM gaming_session s
+  JOIN computer c ON c.computer_id = s.computer_id
+  JOIN zone z ON z.zone_id = c.zone_id
+  WHERE s.ended_at IS NOT NULL
+),
+product_cost AS (
+  SELECT session_id, SUM(quantity * price_at_sale) AS products_total
+  FROM session_product
+  GROUP BY session_id
+)
+SELECT sc.zone_name,
+       sc.month,
+       COUNT(*)::int AS sessions_count,
+       ROUND(SUM(sc.time_cost), 2)::float8 AS time_revenue,
+       ROUND(SUM(COALESCE(pc.products_total, 0)), 2)::float8 AS product_revenue
+FROM session_cost sc
+LEFT JOIN product_cost pc ON pc.session_id = sc.session_id
+GROUP BY sc.zone_name, sc.month
+ORDER BY sc.month DESC, time_revenue DESC;
+```
+
+**Пояснення:**
+- CTE `session_cost`: три `JOIN` (сеанс, комп'ютер, зона), вартість часу рахується як тривалість у годинах помножена на `hourly_price_at_start`. Беруться лише завершені сеанси.
+- CTE `product_cost`: окремо підсумовує покупки по кожному сеансу, щоб не множити рядки при з'єднанні.
+- `LEFT JOIN` залишає сеанси без покупок, а `COALESCE` замінює відсутню суму нулем.
+- `GROUP BY` зона та місяць, `COUNT` сеансів, `SUM` двох видів виручки.
+- Місяць отримуємо через `date_trunc('month', ...)`.
+
+**Приклад виводу:**
+
+| zone_name | month | sessions_count | time_revenue | product_revenue |
+|-----------|-------|----------------|--------------|-----------------|
+| VIP | 2026-03-01 | 12 | 2880.00 | 640.00 |
+| Standard | 2026-03-01 | 30 | 3600.00 | 1120.00 |
